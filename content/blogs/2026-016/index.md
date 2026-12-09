@@ -265,13 +265,13 @@ This benchmark was possible only because the authors released their code, model 
 
 ## References
 
-1. Murphy, A., Aksu, E. D., Jessa, S., Rastogi, R., Kyaw, W., Wong, E., Brbić, M., Kundaje, A. & Koo, P. K. Modeling gene regulation across cellular contexts with deep learning. *Genomics × AI blog* (2026). [https://genomicsxai.github.io/blogs/2026-017/](https://genomicsxai.github.io/blogs/2026-017/)
-2. Hingerl, J. C. et al. scooby: modeling multimodal genomic profiles from DNA sequence at single-cell resolution. *Nature Methods* (2025). [https://doi.org/10.1038/s41592-025-02854-5](https://doi.org/10.1038/s41592-025-02854-5)
-3. Liu, H., Mao, S. et al. Predicting cell-state-specific gene regulation from DNA across species. *bioRxiv* (2026). [https://doi.org/10.64898/2026.10.19.760026](https://doi.org/10.64898/2026.10.19.760026)
-4. Gayoso, A., Mottram, A., Karollus, A. et al. AlphaGenome 2 predicts regulatory activity and variant effects across cell states. *bioRxiv* (2026). [https://doi.org/10.64898/2026.11.11.765857](https://doi.org/10.64898/2026.11.11.765857)
+1. Murphy, A. et al. Modeling gene regulation across cellular contexts with deep learning. *Genomics × AI blog* (2026). [https://genomicsxai.github.io/blogs/2026-017/](https://genomicsxai.github.io/blogs/2026-017/)
+2. Hingerl, J. C. et al. scooby: modeling multimodal genomic profiles from DNA sequence at single-cell resolution. *Nature Methods* 22, 2275–2285 (2025). [https://doi.org/10.1038/s41592-025-02854-5](https://doi.org/10.1038/s41592-025-02854-5)
+3. Liu, H. et al. Predicting cell-state-specific gene regulation from DNA across species. *bioRxiv* (2026). [https://doi.org/10.64898/2026.10.19.760026](https://doi.org/10.64898/2026.10.19.760026)
+4. Gayoso, A. et al. AlphaGenome 2 predicts regulatory activity and variant effects across cell states. *bioRxiv* (2026). [https://doi.org/10.64898/2026.11.11.765857](https://doi.org/10.64898/2026.11.11.765857)
 5. Luecken, M. D. et al. A sandbox for prediction and integration of DNA, RNA, and proteins in single cells. *NeurIPS Datasets and Benchmarks* (2021). [https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/158f3069a435b314a80bdcb024f8e422-Abstract-round2.html](https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/158f3069a435b314a80bdcb024f8e422-Abstract-round2.html)
 6. Linder, J., Srivastava, D., Yuan, H., Agarwal, V. & Kelley, D. R. Predicting RNA-seq coverage from DNA sequence as a unifying model of gene regulation. *Nature Genetics* 57, 949–961 (2025). [https://doi.org/10.1038/s41588-024-02053-6](https://doi.org/10.1038/s41588-024-02053-6)
-7. Hu, E. J. et al. LoRA: Low-Rank Adaptation of large language models. *ICLR* (2022). [https://arxiv.org/abs/2106.09685](https://arxiv.org/abs/2106.09685)
+7. Hu, E. J. et al. LoRA: Low-Rank Adaptation of Large Language Models. *ICLR* (2022). [https://arxiv.org/abs/2106.09685](https://arxiv.org/abs/2106.09685)
 8. Hingerl, J. C., Karollus, A. & Gagneur, J. Flashzoi: an enhanced Borzoi for accelerated genomic analysis. *Bioinformatics* 41, btaf467 (2025). [https://doi.org/10.1093/bioinformatics/btaf467](https://doi.org/10.1093/bioinformatics/btaf467)
 9. Ashuach, T. et al. MultiVI: deep generative model for the integration of multimodal data. *Nature Methods* 20, 1222–1231 (2023). [https://doi.org/10.1038/s41592-023-01909-9](https://doi.org/10.1038/s41592-023-01909-9)
 10. Persad, S. et al. SEACells infers transcriptional and epigenomic cellular states from single-cell genomics data. *Nature Biotechnology* 41, 1746–1757 (2023). [https://doi.org/10.1038/s41587-023-01716-9](https://doi.org/10.1038/s41587-023-01716-9)
