@@ -55,7 +55,7 @@ We benchmarked three recent context-aware sequence-to-function models, Scooby, B
 
 Classical sequence-to-function models predict a fixed set of tracks from DNA. Each output is one cellular context, so a new cell state needs new training data and a new output.
 
-Context-aware sequence-to-function models condition the prediction from DNA on a measurement or a representation of the cell state [1]. One model can then be asked about any cell state it can represent. The promise is prediction for combinations of DNA sequence and cell state that were never measured together. This has two parts: unseen DNA in a seen cell state, and a cell state that was never seen.
+Context-aware sequence-to-function models condition the prediction from DNA on a measurement or a representation of the cell state [1]. One model can then be asked about any cell state it can represent. The promise is prediction for combinations of DNA sequence and cell state that were never measured together. This has two parts, unseen DNA in a seen cell state, and a cell state that was never seen.
 
 Scooby [2], Bolero [3] and AlphaGenome 2 [4] are three recent models of this kind. Scooby was an early model that adds a cell embedding to a large long-range sequence model. It adapts Borzoi to one single-cell dataset, and the cell embedding sets the output layer. Bolero keeps this recipe, a Borzoi-family trunk, LoRA and a cell embedding, but lets the embedding set the LoRA weights of the whole trunk, and trains one model on many datasets. AlphaGenome 2 uses a cell encoder trained on scRNA-seq from many studies, so one model can take new cells without retraining. Both Bolero and AlphaGenome 2 use Scooby as a baseline. We did not try to cover every context-aware model.
 
@@ -205,15 +205,27 @@ For RNA, Bolero does not beat the copy-control baseline (0.85 at best against 0.
 
 We then explored the cell representation and the encoder output *e* of all cell types between the fear engram groups.
 
-We used the fear engram dataset because it is the only one where the preprint's AP-1 dial can be reproduced exactly. Figure 4 of the preprint shows the dial on five datasets: fear engram, novel environment, stress, mouse visual experience and human visual experience. The last two have all their pseudobulks seen during training. For novel environment and stress, the input pseudobulk is defined, but the cells in the highest- and lowest-AP-1 groups are not published, and the preprint does not specify how they were split. For the fear engram dataset, the published cell metadata (sample, experimental group, subclass) defines the input and comparison groups exactly (24 h Trap− against Trap+).
+We used the fear engram dataset because it is the only one where the preprint's AP-1 dial can be reproduced exactly. Figure 4 of the preprint shows the dial on five datasets, fear engram, novel environment, stress, mouse visual experience and human visual experience. The last two have all their pseudobulks seen during training. For novel environment and stress, the input pseudobulk is defined, but the cells in the highest- and lowest-AP-1 groups are not published, and the preprint does not specify how they were split. For the fear engram dataset, the published cell metadata (sample, experimental group, subclass) defines the input and comparison groups exactly (24 h Trap− against Trap+).
 
 Each dot is a metacell, and each panel highlights one cell type, with blue for its 24 h Trap− metacells and red for the “after” version over a grey background of all cell types. In the first two figures, red is that cell type's Trap+ metacells, and in the third it is the same Trap− metacells with AP-1 raised to +8.
 
-![Cell embedding](fear_embedding.png "width=900 Cell embedding")
+**Cell embedding**
 
-![e of embedding](fear_condition_vector.png "width=900 e of embedding")
+![](fear_embedding.png "width=900")
 
-![e with AP-1 dial](fear_ap1_dial.png "width=900 e with AP-1 dial")
+<br>
+
+***e* of embedding**
+
+![](fear_condition_vector.png "width=900")
+
+<br>
+
+***e* with AP-1 dial**
+
+![](fear_ap1_dial.png "width=900")
+
+<br>
 
 *Cell-state representation in the fear engram dataset, on the first two principal components. Top, the Poisson MultiVI cell embedding. Middle, the condition vector e made from that embedding. Bottom, the condition vector e when only AP-1 is changed. Each dot is a metacell and each panel highlights one cell type over a grey background of all cell types. Blue is its 24 h Trap− metacells. Red is its Trap+ metacells (top and middle) or the same Trap− metacells with AP-1 raised to +8 (bottom).*
 
@@ -223,7 +235,7 @@ The bar graph of normalised distances sums this up. Stimulation moves a cell typ
 
 ![Distances between cell-type centroids in the fear engram dataset.](fear_distance_summary.png "width=500 Distances between cell-type centroids in the fear engram dataset, in the Poisson MultiVI embedding and in the condition vector e. Blue is the mean distance from a cell type to the other cell types within Trap−. Red is the shift of the same cell type from Trap− to Trap+. Distances are divided by the overall standard deviation of the Trap− metacells and averaged over 11 cell types.")
 
-The same pattern holds on KA, Fear and MS: stimulation moves a cell type about half as far as its average distance to other cell types (0.40 to 0.63 of that distance).
+The same pattern holds on KA, Fear and MS, that stimulation moves a cell type about half as far as its average distance to other cell types (0.40 to 0.63 of that distance).
 
 ## Limitations
 
