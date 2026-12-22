@@ -11,7 +11,7 @@ authors_display:
     affiliation: "Simons Center for Quantitative Biology, Cold Spring Harbor Laboratory"
     orcid: "0000-0001-8722-0038"
   - name: "Koo Lab"
-    affiliation: ""
+    affiliation: "Simons Center for Quantitative Biology, Cold Spring Harbor Laboratory"
 editor: ["Al-Murphy"]
 tags: ["genomics", "ai-agents", "seq2func", "benchmarking", "interpretability", "experimental-design"]
 categories: ["Blog Post"]
