@@ -18,7 +18,7 @@ audience: ["general"]
 labs: ["Genomics x AI"]
 
 draft: true
-status: "accepted"
+status: "withdrawn"
 revision: 3
 
 date_submitted: 2026-05-18
