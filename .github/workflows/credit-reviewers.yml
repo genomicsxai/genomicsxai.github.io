@@ -21,9 +21,19 @@ name: Credit PR reviewers
 # while still `submitted` would otherwise go live without one. Only `submitted`
 # is touched — `withdrawn` and `accepted` are left as-is.
 
+# Triggered by the merge commit landing on main, not by `pull_request_target:
+# [closed]`. Every pull_request_target run in this repo has failed with
+# `startup_failure` since 2026-11-25 — both this workflow and PR Preview
+# Cleanup, together, to the same second — while the identical file runs fine
+# via workflow_dispatch. GitHub emits no log or annotation for a startup
+# failure and refuses to re-run one, so the platform-side cause could not be
+# recovered; `push` is the trigger the deploy already relies on, so it is
+# known to work here. The PR number is recovered from the merge commit.
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [main]
+    paths:
+      - 'content/blogs/*/index.md'
   workflow_dispatch:
     inputs:
       pr:
@@ -42,8 +52,10 @@ concurrency:
 
 jobs:
   credit:
-    # Only run for merged PRs (skip PRs that were closed without merging).
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    # Skip this workflow's own commit, so pushing the frontmatter back to main
+    # cannot retrigger it. The PR lookup below is a second guard: a direct push
+    # belongs to no PR, so the run stops there.
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.author.name != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,13 +65,37 @@ jobs:
           # (the ruleset bypasses deploy keys; github.token cannot push to main).
           ssh-key: ${{ secrets.CI_DEPLOY_KEY }}
 
+      # Recover the PR this push came from. On workflow_dispatch the number is
+      # given directly. Every later step reads steps.pr.outputs.number and is
+      # skipped when it is empty, which is the case for a direct push to main.
+      - name: Resolve the pull request for this commit
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DISPATCH_PR: ${{ github.event.inputs.pr }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ -n "$DISPATCH_PR" ]; then
+            number="$DISPATCH_PR"
+          else
+            number=$(gh api "/repos/$REPO/commits/$SHA/pulls" --jq '.[0].number // empty' || true)
+          fi
+          if [ -z "$number" ]; then
+            echo "No pull request is associated with $SHA — nothing to do."
+          else
+            echo "Resolved PR #$number"
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
       - name: Credit reviewers on changed blog posts
+        if: steps.pr.outputs.number != ''
         env:
           GH_TOKEN: ${{ github.token }}
           # read:org token, used only to read the editors team roster.
           EDITORS_TOKEN: ${{ secrets.GH_EDITORS_TOKEN }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
+          PR: ${{ steps.pr.outputs.number }}
         run: |
           python3 - <<'PYEOF'
           import os, re, subprocess
@@ -156,10 +192,11 @@ jobs:
       # keeps "first published" ordering correct without relying on authors
       # setting date by hand. Edits/re-merges never touch an existing post's date.
       - name: Set publish date on newly added posts
+        if: steps.pr.outputs.number != ''
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
+          PR: ${{ steps.pr.outputs.number }}
         run: |
           python3 - <<'PYEOF'
           import os, re, subprocess
@@ -213,10 +250,11 @@ jobs:
       # merged while still "submitted" goes live without a DOI. Flip it here.
       # Only "submitted" is touched — "withdrawn" and "accepted" are left alone.
       - name: Mark merged posts as accepted
+        if: steps.pr.outputs.number != ''
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number || github.event.inputs.pr }}
+          PR: ${{ steps.pr.outputs.number }}
         run: |
           python3 - <<'PYEOF'
           import os, re, subprocess
@@ -260,12 +298,13 @@ jobs:
           PYEOF
 
       - name: Commit and push
+        if: steps.pr.outputs.number != ''
         run: |
           if [ -z "$(git status --porcelain -- content/blogs)" ]; then
             echo "No frontmatter changes to commit."
             exit 0
           fi
-          PR="${{ github.event.pull_request.number || github.event.inputs.pr }}"
+          PR="${{ steps.pr.outputs.number }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # origin is an SSH remote (deploy key from checkout above); pushes to main.
