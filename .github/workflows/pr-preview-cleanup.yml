@@ -1,48 +1,130 @@
 name: PR Preview Cleanup
 
+# Removes the preview directory for a PR once that PR is closed.
+#
+# This used to run on `pull_request_target: [closed]`. Every pull_request_target
+# run in this repo has ended in `startup_failure` since 2026-11-25 — this
+# workflow and Credit PR reviewers, together, to the same second — and GitHub
+# emits no log or annotation for a startup failure, so the cause could not be
+# found. Credit PR reviewers moved to the merge push (#160), but that is not
+# enough here: a preview must also be removed when a PR is closed *without*
+# merging, which never produces a push to main.
+#
+# So instead of reacting to an event, this reconciles: it walks previews/ on
+# gh-pages and drops any pr-<N> whose PR is closed. That covers merged and
+# unmerged closes alike, works for fork PRs (it runs entirely in the base repo
+# and never checks out PR code), and heals any backlog left by missed events.
+#
+# previews/manual belongs to test-publish.yml and is never touched, nor is any
+# directory whose name is not pr-<digits>.
+
 on:
-  pull_request_target:
-    types: [closed]
+  schedule:
+    # Daily. GitHub often runs cron here hours late, which is fine: a stale
+    # preview directory is harmless, it just should not live forever.
+    - cron: '27 4 * * *'
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Only consider this PR number (default: sweep all)'
+        required: false
+        type: string
 
 concurrency:
-  group: pr-preview-${{ github.event.number }}
+  # Shared with PR Preview Deploy on purpose: both push to gh-pages, and
+  # concurrent pushes to the same branch race each other.
+  group: pr-preview-deploy
   cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
 
 jobs:
   cleanup:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
-
     steps:
-      - name: Checkout gh-pages branch
+      - name: Checkout gh-pages
         uses: actions/checkout@v4
         with:
           ref: gh-pages
-          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Delete preview directory
+      - name: Remove previews for closed pull requests
+        id: sweep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ONLY_PR: ${{ github.event.inputs.pr }}
         run: |
-          PR_DIR="previews/pr-${{ github.event.number }}"
-          if [ -d "$PR_DIR" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git rm -rf "$PR_DIR"
-            git commit -m "chore: remove preview for PR #${{ github.event.number }}"
-            git push
-            echo "Deleted preview at $PR_DIR"
-          else
-            echo "No preview found for PR #${{ github.event.number }}, nothing to clean up."
+          set -euo pipefail
+          if [ ! -d previews ]; then
+            echo "No previews/ directory on gh-pages — nothing to do."
+            echo "cleaned=" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
-      - name: Update PR comment
-        uses: marocchino/sticky-pull-request-comment@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          header: preview-deployment
-          message: |
-            ## Preview Deployment Removed
+          cleaned=""
+          for dir in previews/pr-*; do
+            [ -d "$dir" ] || continue
+            number="${dir#previews/pr-}"
+            # Only ever touch pr-<digits>; previews/manual and anything else is left alone.
+            case "$number" in ''|*[!0-9]*) echo "Skipping $dir (not pr-<number>)."; continue;; esac
+            if [ -n "$ONLY_PR" ] && [ "$number" != "$ONLY_PR" ]; then continue; fi
 
-            The preview for this PR has been deleted now that it is closed.
+            state=$(gh api "/repos/$REPO/pulls/$number" --jq .state 2>/dev/null || echo unknown)
+            case "$state" in
+              closed)
+                echo "PR #$number is closed — removing $dir"
+                git rm -rq "$dir"
+                cleaned="$cleaned $number"
+                ;;
+              open)
+                echo "PR #$number is still open — keeping $dir"
+                ;;
+              *)
+                # 404 or API trouble: leave the directory rather than risk
+                # deleting the preview of a live PR.
+                echo "Could not read the state of PR #$number — keeping $dir"
+                ;;
+            esac
+          done
+
+          cleaned="${cleaned# }"
+          echo "cleaned=$cleaned" >> "$GITHUB_OUTPUT"
+          if [ -z "$cleaned" ]; then
+            echo "No stale previews found."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "chore: remove previews for closed PRs ($cleaned)"
+          git push
+          echo "Removed previews for:$cleaned"
+
+      - name: Note the removal on each cleaned PR
+        if: steps.sweep.outputs.cleaned != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CLEANED: ${{ steps.sweep.outputs.cleaned }}
+        run: |
+          set -euo pipefail
+          # Reuse the sticky comment that PR Preview Deploy posts, so the dead
+          # preview link is replaced in place rather than a new comment added.
+          # The marker is kept last, where sticky-pull-request-comment puts it,
+          # so the action still recognises the comment as its own. printf keeps
+          # the markdown flush left; an indented heredoc would make it a code
+          # block.
+          marker='<!-- Sticky Pull Request Commentpreview-deployment -->'
+          body=$(printf '## Preview Deployment Removed\n\nThe preview for this PR has been deleted now that it is closed.\n%s\n' "$marker")
+          for number in $CLEANED; do
+            id=$(gh api "/repos/$REPO/issues/$number/comments" --paginate \
+                   --jq "[.[] | select(.body | contains(\"$marker\"))] | .[0].id // empty" 2>/dev/null || true)
+            if [ -n "$id" ]; then
+              gh api -X PATCH "/repos/$REPO/issues/comments/$id" -f body="$body" >/dev/null \
+                && echo "Updated the preview comment on #$number"
+            else
+              echo "No preview comment found on #$number — nothing to update."
+            fi
+          done
