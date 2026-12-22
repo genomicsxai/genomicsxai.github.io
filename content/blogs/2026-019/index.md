@@ -18,11 +18,11 @@ categories: ["Blog Post"]
 scope: ["insights"]
 audience: ["general"]
 labs: ["Koo Lab"]
-status: "submitted"
+status: "accepted"
 revision: 3
 date_submitted: 2026-12-20
 date_accepted:
-date: 2026-12-20
+date: 2026-12-22
 doi: ""
 zenodo_url: ""
 revision_history:
