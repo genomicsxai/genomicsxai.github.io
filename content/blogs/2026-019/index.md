@@ -9,6 +9,7 @@ authors: ["Peter K. Koo", "Koo Lab"]
 authors_display:
   - name: "Peter K. Koo"
     affiliation: "Simons Center for Quantitative Biology, Cold Spring Harbor Laboratory"
+    orcid: "0000-0001-8722-0038"
   - name: "Koo Lab"
     affiliation: ""
 editor: ["Al-Murphy"]
