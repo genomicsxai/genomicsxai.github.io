@@ -25,7 +25,10 @@ authors_display:
     affiliation: "Institution"
     orcid: ""
 
-editor: "Editor Name"
+# Assigned during review, so leave this as "TBD" when you submit. The editor
+# replaces it with their GitHub handle, e.g. ["Al-Murphy"], before the post is
+# accepted; validation fails if a placeholder is still here at that point.
+editor: "TBD"
 
 # Set automatically by the submission form to the GitHub login of the original
 # submitter. Used by the form to surface "Update one of my previous posts" for

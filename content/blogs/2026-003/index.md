@@ -27,7 +27,7 @@ authors_display:
     affiliation: "Cold Spring Harbor Labs (CSHL)"
     orcid: "0000-0001-8722-0038"
 
-editor: "Editor Name"
+editor: ["Al-Murphy"]
 
 tags: ["genomics", "fine-tuning","AlphaGenome","seq2func","JAX","haiku"]
 categories: ["Blog Post"]

@@ -75,7 +75,9 @@ authors_display:
   - name: "Author Name"
     affiliation: "Institution"
     orcid: "0000-0000-0000-0000"
-editor: "Editor Name"
+# Reviewing editor's GitHub handle. The submission form writes "TBD"; an
+# editor replaces it during review. It must be a real handle once accepted.
+editor: ["Al-Murphy"]
 tags: ["genomics", "foundation-models"]
 categories: ["Blog Post"]
 scope: ["insights"]

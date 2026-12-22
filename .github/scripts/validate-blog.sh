@@ -81,7 +81,47 @@ for file in $(find content/blogs -name index.md 2>/dev/null || true); do
     ERR=1
   fi
 
-  # --- 6. Optional PDF version ---
+  # --- 6. editor: must name a real editor, not a placeholder ---
+  # The submission form writes editor: "TBD", because the author does not know
+  # who will handle the post. That is fine while it is still in review, so a
+  # placeholder is only a warning until the post is accepted. Once it is
+  # accepted the field is published in the citation, so it must be a real name.
+  status=$(fm_value status "$file")
+  editor_raw=$(fm_value editor "$file")
+  editor_names=$(printf '%s' "$editor_raw" \
+    | tr -d '[]' \
+    | tr ',' '\n' \
+    | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
+          -e 's/^["'\'']//' -e 's/["'\'']$//' \
+          -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+  editor_bad=""
+  editor_empty=1
+  while IFS= read -r name; do
+    [ -z "$name" ] && continue
+    editor_empty=0
+    case "$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')" in
+      tbd|tba|tbc|todo|to-do|fixme|xxx|n/a|na|none|null|nil|\
+      name|"editor name"|"editor"|"your name"|your-name|"first last"|\
+      unassigned|pending|placeholder|"?"|"-"|"--")
+        editor_bad="$editor_bad '$name'"
+        ;;
+    esac
+  done <<EOF
+$editor_names
+EOF
+  if [ "$editor_empty" = "1" ]; then
+    echo "::error file=$file::Frontmatter 'editor:' must not be empty. Use the reviewing editor's GitHub handle, e.g. editor: [\"Al-Murphy\"]."
+    ERR=1
+  elif [ -n "$editor_bad" ]; then
+    if [ "$status" = "accepted" ] || [ "$status" = "published" ]; then
+      echo "::error file=$file::'editor:' still has the placeholder$editor_bad on an accepted post. Replace it with the reviewing editor's GitHub handle, e.g. editor: [\"Al-Murphy\"]."
+      ERR=1
+    else
+      echo "::warning file=$file::'editor:' is still the placeholder$editor_bad. Assign the reviewing editor before this post is accepted, e.g. editor: [\"Al-Murphy\"]."
+    fi
+  fi
+
+  # --- 7. Optional PDF version ---
   # A post may carry a PDF of itself, such as the paper it reports, named by
   # pdf: "<file>.pdf" in its folder. Readers can view and download it, and
   # Google Scholar and Zenodo get it instead of a printout of the page
