@@ -19,7 +19,7 @@ scope: ["insights"]
 audience: ["general"]
 labs: ["Koo Lab"]
 status: "accepted"
-revision: 3
+revision: 4
 date_submitted: 2026-12-20
 date_accepted:
 date: 2026-12-22
@@ -35,6 +35,9 @@ revision_history:
   - version: 3
     date: 2026-12-22
     notes: "Added references for the models, methods and datasets discussed in the text and figure captions."
+  - version: 4
+    date: 2026-12-23
+    notes: "Revised the accompanying paper and supplement, and expanded the discussion of the CAMEO warm-start campaign."
 ---
 
 [Automating model development for scientific investigation (PDF)](EvoLoop_Paper.pdf) · [Supplement (PDF)](EvoLoop_Supplement.pdf) · [Campaign archive](https://doi.org/10.5281/zenodo.25330029)
@@ -264,9 +267,11 @@ Researchers who have already begun using coding agents to develop models have a 
 
 One consequence of making it easier for everyone to conduct a search is that we could end up repeating a great deal of each other’s work. When an approach isn’t mentioned in a paper, we generally have no way of knowing whether the authors explored it extensively, tried it once or never considered it. We also rarely know how many other approaches worked just as well as the one they published. Much of this knowledge gets passed on to others in the lab and occasionally to colleagues working on similar problems. I suspect we could accelerate progress considerably by making it more widely available.
 
-**We’d like to see sharing the results of a search become as common as sharing the code for a published model.** Although a single investigation can now involve thousands of computational experiments, much of this information can be recorded automatically. In [CAMEO](https://cameo-db.github.io/#/), each fit is linked to the code, training procedure, data split, evaluation criteria and the models from which the design was derived. We’re sharing the results of all 14 campaigns, including approaches we ultimately set aside. Given the storage involved, we haven’t distributed the weights of the thousands of networks we trained.
+**We’d like to see sharing the results of a search become as common as sharing the code for a published model.** Although a single investigation can now involve thousands of computational experiments, much of this information can be recorded automatically. In [CAMEO](https://cameo-db.github.io/#/), each fit is linked to the code, training procedure, data split, evaluation criteria and the models from which the design was derived. We’ve also archived the results of all 14 campaigns on [Zenodo](https://doi.org/10.5281/zenodo.25330029), including approaches we ultimately set aside. Given the storage involved, we haven’t distributed the weights of the thousands of networks we trained.
 
-We repeated the Gosai MPRA search, giving the agent access to the code and results for 747 designs in CAMEO. We excluded all previous searches on the Gosai data. Drawing on our ATAC-seq and PRO-cap searches, the agent proposed including each sequence and its reverse complement in the same training batch. All 20 finalists incorporated this idea. After retraining on the full dataset, the new ensemble achieved a test correlation of 0.915, compared with 0.907 for the original ([Supplementary Figure 2b,c](EvoLoop_Supplement.pdf#page=21)). We’d also changed the language model, and an agent can find better models in one search than in another simply by chance. To assess how much CAMEO helped, we’d need to repeat the search with the same agent, with and without access to the earlier studies ([Supplementary Note 2](EvoLoop_Supplement.pdf#page=56)).
+We wondered how readily a coding agent could build on what we’d learned in developing models for other assays. We repeated the Gosai MPRA search with access to the code and results for 747 designs in CAMEO, excluding all previous searches on the Gosai data ([Supplementary Figure 2b](EvoLoop_Supplement.pdf#page=21)). We also switched from Claude Opus 5.5 to Claude Fable 5.2. With the same 40% of the training data, the median test correlation across the 20 leading models increased from 0.887 to 0.900, matching that of the original models trained on all the data. When we retrained the 20 new models on the full training set, each outperformed both the fine-tuned AlphaGenome encoder and our original ensemble. The new ensemble achieved a test correlation of 0.915, compared with 0.907 for the original ([Supplementary Figure 2c](EvoLoop_Supplement.pdf#page=21)).
+
+Even with the same language model and instructions, an agent may pursue quite different ideas from one search to the next. Assessing how much a warm start with CAMEO helped could thus require many independent searches with and without access to the earlier studies. We were encouraged, however, by how readily the agent combined ideas from previous studies. For instance, drawing on our ATAC-seq and PRO-cap searches, the agent proposed including each sequence and its reverse complement in the same training batch. All 20 finalists incorporated this idea ([Supplementary Note 2](EvoLoop_Supplement.pdf#page=56)).
 
 Before starting a new investigation, I’d like to be able to ask a coding agent to examine the searches other groups have conducted on related problems. The agent could retrieve the code and training procedures for promising models across studies, evaluate them on our data and use the results to guide a new search. An approach that another group set aside may be particularly well suited to an application they hadn’t considered. Even a search that failed to improve on a published model could save several other groups from repeating the same work.
 
