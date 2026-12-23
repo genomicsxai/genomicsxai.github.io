@@ -439,11 +439,11 @@
   },
   "2026-019": {
     "conceptrecid": "25543782",
-    "current_revision": 3,
-    "current_doi": "10.5281/zenodo.25543783",
-    "current_doi_url": "https://doi.org/10.5281/zenodo.25543783",
-    "current_zenodo_url": "https://zenodo.org/records/25543783",
-    "current_deposition_id": 25543783,
+    "current_revision": 4,
+    "current_doi": "10.5281/zenodo.25560576",
+    "current_doi_url": "https://doi.org/10.5281/zenodo.25560576",
+    "current_zenodo_url": "https://zenodo.org/records/25560576",
+    "current_deposition_id": 25560576,
     "revisions": {
       "3": {
         "doi": "10.5281/zenodo.25543783",
@@ -453,6 +453,15 @@
         "record_id": 25543783,
         "date": "2026-12-22",
         "notes": "Added references for the models, methods and datasets discussed in the text and figure captions."
+      },
+      "4": {
+        "doi": "10.5281/zenodo.25560576",
+        "doi_url": "https://doi.org/10.5281/zenodo.25560576",
+        "zenodo_url": "https://zenodo.org/records/25560576",
+        "deposition_id": 25560576,
+        "record_id": 25560576,
+        "date": "2026-12-23",
+        "notes": "Revised the accompanying paper and supplement, and expanded the discussion of the CAMEO warm-start campaign."
       }
     }
   }
